@@ -44,9 +44,11 @@ function renderizarProductos(lista) {
   noResults.classList.add("hidden");
   countLabel.textContent = `Mostrando ${lista.length} productos disponibles`;
 
-  lista.forEach(prod => {
+  lista.forEach((prod, index) => {
     const card = document.createElement("div");
-    card.className = "bg-[#181c24] border border-white/10 rounded-3xl overflow-hidden hover:border-brand-yellow/50 transition-all duration-300 hover:shadow-2xl hover:shadow-brand-yellow/5 flex flex-col group";
+    card.setAttribute("data-aos", "fade-up");
+    card.setAttribute("data-aos-delay", `${(index % 4) * 80}`);
+    card.className = "bg-[#181c24] border border-white/10 rounded-3xl overflow-hidden card-hover-effect flex flex-col group relative";
 
     // Formatear tag
     let badgeHtml = "";
