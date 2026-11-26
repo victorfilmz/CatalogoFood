@@ -228,14 +228,22 @@ function pedirDirectoPorId(id) {
   const prod = productos.find(p => p.id === id);
   if (!prod) return;
 
+  // Elegir emoji según categoría
+  let emojiCat = "🍔";
+  if (prod.categoria === "bebidas") emojiCat = "🥤";
+  else if (prod.categoria === "combo") emojiCat = "🍟";
+  else if (prod.categoria === "combo_triple") emojiCat = "👑";
+
   const texto = 
-`🍔 *¡Hola! Quiero solicitar este producto de su Menú:*
------------------------------------------------
-📌 *Producto:* ${prod.nombre}
+`👋 ¡Hola! Vengo de su catálogo web y deseo ordenar:
+
+${emojiCat} *${prod.nombre.toUpperCase()}*
+━━━━━━━━━━━━━━━━━━━━
 💵 *Precio:* $${prod.precio}
-📝 *Detalle:* ${prod.descripcion}
------------------------------------------------
-¿Tienen disponibilidad para envío inmediato?`;
+📝 *Descripción:* ${prod.descripcion}
+━━━━━━━━━━━━━━━━━━━━
+🛵 ¿Tienen disponibilidad para envío inmediato a domicilio? 
+¡Quedo atento a su respuesta!`;
 
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texto)}`;
   window.open(url, "_blank");
@@ -369,30 +377,32 @@ function enviarPedidoCompletoPorWhatsApp() {
 
   const nombre = document.getElementById("orderNombre").value.trim() || "Cliente";
   const tipo = document.getElementById("orderTipo").value;
-  const direccion = document.getElementById("orderDireccion").value.trim() || "Por coordinar en chat";
+  const direccion = document.getElementById("orderDireccion").value.trim() || "Por coordinar en el chat";
 
   let total = 0;
   let lineas = "";
 
-  carrito.forEach(item => {
+  carrito.forEach((item, idx) => {
     const subtotal = item.precio * item.cantidad;
     total += subtotal;
-    lineas += `• ${item.cantidad}x ${item.nombre} ($${subtotal})\n`;
+    lineas += `  ${idx + 1}. *${item.cantidad}x* ${item.nombre}  👉  *$${subtotal.toLocaleString()}*\n`;
   });
 
-  const mensaje = 
-`🍔 *¡NUEVO PEDIDO DE COMIDA RÁPIDA!* 🍔
------------------------------------------
-👤 *Cliente:* ${nombre}
-🛵 *Modalidad:* ${tipo}
-📍 *Dirección/Ref:* ${direccion}
+  const iconoTipo = tipo === "Delivery" ? "🛵 Delivery a domicilio" : "🏬 Retiro en local";
 
-📋 *Detalle del Pedido:*
+  const mensaje = 
+`🍔 *¡NUEVO PEDIDO - FASTBURGER EXPRESS!*
+━━━━━━━━━━━━━━━━━━━━
+👤 *Cliente:* ${nombre}
+📍 *Modalidad:* ${iconoTipo}
+🏠 *Dirección/Ref:* ${direccion}
+
+📋 *DETALLE DEL PEDIDO:*
 ${lineas}
------------------------------------------
-💰 *TOTAL A PAGAR:* $${total.toLocaleString()}
------------------------------------------
-¿Me confirman si recibieron el pedido y el tiempo aproximado de entrega? ¡Gracias!`;
+━━━━━━━━━━━━━━━━━━━━
+💰 *TOTAL A PAGAR:* *$${total.toLocaleString()}*
+━━━━━━━━━━━━━━━━━━━━
+⚡ Por favor confírmenme si recibieron este pedido y el tiempo estimado de entrega. ¡Muchas gracias!`;
 
   const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
   window.open(url, "_blank");
