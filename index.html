@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FastFood Express | Menú & Pedidos por WhatsApp</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            title: ['Outfit', 'sans-serif'],
+            body: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              yellow: '#FFB800',
+              red: '#E53E3E',
+              dark: '#121417',
+              gray: '#1E2229',
+              green: '#25D366',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    h1, h2, h3, h4, .font-heading { font-family: 'Outfit', sans-serif; }
+    .badge-glow {
+      box-shadow: 0 0 15px rgba(255, 184, 0, 0.4);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #181b20;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[#0f1115] text-slate-100 min-h-screen flex flex-col selection:bg-brand-red selection:text-white">
+
+  <!-- TOP HEADER / BANNER -->
+  <header class="sticky top-0 z-40 bg-[#14171d]/90 backdrop-blur-md border-b border-white/10 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+      <!-- Logo & Nombre -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-red to-brand-yellow flex items-center justify-center text-white text-xl shadow-lg shadow-brand-red/30 group-hover:scale-105 transition-transform duration-300">
+          🍔
+        </div>
+        <div>
+          <span class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-1.5 font-heading">
+            FAST<span class="text-brand-yellow">BURGER</span>
+            <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-brand-red/20 text-brand-red border border-brand-red/30">Express</span>
+          </span>
+          <p class="text-xs text-slate-400 hidden sm:block">Delivery rápido &middot; Pedidos directos a WhatsApp</p>
+        </div>
+      </a>
+
+      <!-- WhatsApp Direct Contact Pill & Carrito Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="https://wa.me/18293407096?text=Hola%2C%20tengo%20una%20consulta%20sobre%20el%20men%C3%BA" 
+           target="_blank" 
+           class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-green/10 border border-brand-green/30 text-brand-green text-sm font-semibold hover:bg-brand-green hover:text-black transition-all duration-300">
+          <i class="fab fa-whatsapp text-lg"></i>
+          <span>+1 (829) 340-7096</span>
+        </a>
+
+        <!-- Botón Ver Carrito -->
+        <button id="btnOpenCart" onclick="toggleCartModal()" class="relative flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-yellow text-black font-bold shadow-lg shadow-brand-yellow/20 hover:bg-yellow-400 active:scale-95 transition-all">
+          <i class="fas fa-shopping-bag text-base"></i>
+          <span class="hidden sm:inline">Mi Pedido</span>
+          <span id="cartCountBadge" class="w-5 h-5 rounded-full bg-brand-red text-white text-xs flex items-center justify-center font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-[#181c24] to-[#0f1115] border-b border-white/5 py-8 sm:py-12 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-red/15 border border-brand-red/30 text-red-400 text-xs font-bold uppercase tracking-wider mb-3">
+          <i class="fas fa-bolt text-brand-yellow"></i> ¡Entrega Caliente y al Instante!
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white leading-tight font-heading">
+          El Sabor que Quieres, <br class="hidden sm:block"/>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-yellow via-amber-300 to-brand-red">A un Click de WhatsApp</span>
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-300">
+          Toca cualquier producto para pedirlo directamente a nuestro WhatsApp oficial o añade varios al carrito para enviar tu pedido completo.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs sm:text-sm text-slate-400">
+          <span class="flex items-center gap-1.5 text-emerald-400 font-semibold"><i class="fas fa-motorcycle"></i> Envíos a Domicilio</span>
+          <span class="flex items-center gap-1.5 text-yellow-400 font-semibold"><i class="fas fa-shield-alt"></i> Pago Fácil y Seguro</span>
+          <span class="flex items-center gap-1.5 text-blue-400 font-semibold"><i class="fab fa-whatsapp"></i> WhatsApp: 829-340-7096</span>
+        </div>
+      </div>
+      
+      <!-- Banner Destacado / Promoción -->
+      <div class="w-full md:w-auto flex-shrink-0">
+        <div class="relative bg-gradient-to-br from-neutral-900 to-neutral-800 p-4 sm:p-5 rounded-3xl border border-white/10 shadow-2xl max-w-sm mx-auto">
+          <div class="absolute -top-3 -right-3 bg-brand-red text-white text-xs font-black uppercase px-3 py-1 rounded-full shadow-lg transform rotate-3">
+            ¡Mega Ahorro!
+          </div>
+          <div class="flex items-center gap-4">
+            <img src="https://images.unsplash.com/photo-1582196016295-f8c8bd4b3e99?auto=format&fit=crop&w=300&q=80" alt="Combo Triple" class="w-20 h-20 rounded-2xl object-cover border border-white/10">
+            <div>
+              <span class="text-xs uppercase tracking-wider text-brand-yellow font-bold">Estrella de la casa</span>
+              <h3 class="font-bold text-white text-base">Combo Triple Smash</h3>
+              <p class="text-xs text-slate-400">3 carnes + papas + soda</p>
+              <div class="mt-2 flex items-center gap-2">
+                <span class="text-lg font-black text-white">$690</span>
+                <button onclick="pedirDirectoPorId(18)" class="text-xs bg-brand-green hover:bg-emerald-500 text-black font-extrabold px-3 py-1 rounded-lg flex items-center gap-1 transition">
+                  <i class="fab fa-whatsapp"></i> Pedir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENEDOR PRINCIPAL: CATEGORÍAS Y BÚSQUEDA -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+    
+    <!-- Filtros de Categorías & Barra de Búsqueda -->
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+      
+      <!-- Botones de Categorías -->
+      <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 custom-scrollbar" id="categoryButtonsContainer">
+        <button onclick="filtrarCategoria('todas')" data-cat="todas" class="cat-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 bg-brand-yellow text-black whitespace-nowrap shadow-md">
+          <i class="fas fa-utensils mr-1.5"></i> Todos (20)
+        </button>
+        <button onclick="filtrarCategoria('comida')" data-cat="comida" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-[#1c2027] hover:bg-[#252b36] text-slate-300 hover:text-white border border-white/5 whitespace-nowrap">
+          🍔 Comida Rápida
+        </button>
+        <button onclick="filtrarCategoria('combo')" data-cat="combo" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-[#1c2027] hover:bg-[#252b36] text-slate-300 hover:text-white border border-white/5 whitespace-nowrap">
+          🍟 Combos
+        </button>
+        <button onclick="filtrarCategoria('combo_triple')" data-cat="combo_triple" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-[#1c2027] hover:bg-[#252b36] text-slate-300 hover:text-white border border-white/5 whitespace-nowrap">
+          👑 Combo Triple
+        </button>
+        <button onclick="filtrarCategoria('bebidas')" data-cat="bebidas" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 bg-[#1c2027] hover:bg-[#252b36] text-slate-300 hover:text-white border border-white/5 whitespace-nowrap">
+          🥤 Bebidas
+        </button>
+      </div>
+
+      <!-- Barra de Búsqueda -->
+      <div class="relative w-full md:w-72">
+        <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          oninput="buscarProductos()" 
+          placeholder="Buscar hamburguesa, bebida, combo..." 
+          class="w-full pl-10 pr-4 py-2.5 bg-[#181c24] border border-white/10 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-brand-yellow focus:ring-1 focus:ring-brand-yellow transition"
+        >
+      </div>
+    </div>
+
+    <!-- Contador de resultados -->
+    <div class="flex items-center justify-between mb-6 text-sm text-slate-400 border-b border-white/5 pb-3">
+      <span id="resultsCount">Mostrando 20 productos disponibles</span>
+      <span class="flex items-center gap-1.5 text-xs text-brand-green">
+        <span class="w-2 h-2 rounded-full bg-brand-green animate-pulse"></span>
+        Cocina Abierta para Pedidos
+      </span>
+    </div>
+
+    <!-- GRID DE PRODUCTOS -->
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Los productos se cargan dinámicamente vía app.js -->
+    </div>
+
+    <!-- Mensaje cuando no hay resultados de búsqueda -->
+    <div id="noResults" class="hidden text-center py-16">
+      <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto text-3xl text-slate-500 mb-4">
+        🔍
+      </div>
+      <h3 class="text-lg font-bold text-white">No encontramos ningún producto</h3>
+      <p class="text-sm text-slate-400 mt-1">Intenta buscar con otra palabra clave o revisa nuestras categorías.</p>
+      <button onclick="resetFiltros()" class="mt-4 px-4 py-2 bg-brand-yellow text-black font-bold rounded-xl text-sm">
+        Ver Todo el Menú
+      </button>
+    </div>
+
+  </main>
+
+  <!-- BARRA FLOTANTE INFERIOR (RESUMEN CARRITO EN MÓVIL) -->
+  <div id="floatingCartBar" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 bg-[#161a22]/95 backdrop-blur-md border border-brand-yellow/30 rounded-2xl p-3 shadow-2xl shadow-black/80 flex items-center justify-between transition-all duration-300 translate-y-32 opacity-0 pointer-events-none">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-brand-yellow text-black flex items-center justify-center font-bold text-lg">
+        <i class="fas fa-shopping-bag"></i>
+      </div>
+      <div>
+        <p class="text-xs text-slate-400 font-medium"><span id="floatingCartItemsCount">0</span> productos</p>
+        <p class="text-base font-extrabold text-white" id="floatingCartTotal">$0.00</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleCartModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition">
+        Ver Detalle
+      </button>
+      <button onclick="enviarPedidoCompletoPorWhatsApp()" class="px-3.5 py-2 rounded-xl bg-brand-green hover:bg-emerald-500 text-black font-extrabold text-xs flex items-center gap-1.5 shadow-md shadow-brand-green/20 transition">
+        <i class="fab fa-whatsapp text-sm"></i>
+        <span>Pedir Todo</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: CARRITO Y CHECKOUT RÁPIDO -->
+  <div id="cartModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="bg-[#161a22] border border-white/10 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh] animate-scaleUp">
+      
+      <!-- Encabezado Modal -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between bg-[#191e27]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-brand-yellow/20 text-brand-yellow flex items-center justify-center font-bold">
+            <i class="fas fa-receipt"></i>
+          </div>
+          <div>
+            <h3 class="font-heading font-black text-white text-lg">Tu Pedido</h3>
+            <p class="text-xs text-slate-400">Revisa tus productos antes de enviar a WhatsApp</p>
+          </div>
+        </div>
+        <button onclick="toggleCartModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition">
+          <i class="fas fa-times text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Lista de Ítems en Carrito -->
+      <div id="cartItemsList" class="p-5 overflow-y-auto flex-grow space-y-3 custom-scrollbar">
+        <!-- Ítems se insertan con JS -->
+      </div>
+
+      <!-- Datos del Cliente para el Pedido -->
+      <div class="p-5 border-t border-white/10 bg-[#14171f] space-y-3">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <i class="fas fa-map-marker-alt text-brand-red"></i> Datos para el Delivery / Retiro
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <input type="text" id="orderNombre" placeholder="Tu Nombre *" class="bg-[#1b202a] border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-brand-yellow">
+          <select id="orderTipo" class="bg-[#1b202a] border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-brand-yellow">
+            <option value="Delivery">🛵 Entrega a Domicilio</option>
+            <option value="Retiro">🏬 Retirar en Local</option>
+          </select>
+        </div>
+        <input type="text" id="orderDireccion" placeholder="Dirección completa y punto de referencia *" class="w-full bg-[#1b202a] border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-brand-yellow">
+        
+        <div class="flex items-center justify-between pt-2 border-t border-white/5 text-sm">
+          <span class="text-slate-400">Total a pagar:</span>
+          <span id="modalCartTotal" class="text-2xl font-black text-brand-yellow font-heading">$0.00</span>
+        </div>
+
+        <button onclick="enviarPedidoCompletoPorWhatsApp()" class="w-full py-3.5 bg-brand-green hover:bg-emerald-500 text-black font-black rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-brand-green/20 text-sm transition-all duration-200">
+          <i class="fab fa-whatsapp text-lg"></i>
+          <span>Enviar Pedido a WhatsApp (829-340-7096)</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCTO DETALLE / PEDIR DIRECTO -->
+  <div id="productDetailModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="productDetailContent" class="bg-[#161a22] border border-white/10 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl relative">
+      <!-- Se carga dinámicamente -->
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICACIÓN -->
+  <div id="toastNotification" class="fixed top-20 right-4 sm:right-6 z-50 bg-brand-green text-black font-extrabold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
+    <i class="fas fa-check-circle text-lg"></i>
+    <span id="toastMessage">¡Producto añadido al carrito!</span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#12151b] border-t border-white/10 mt-12 py-8 text-center text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-heading font-black text-white text-base">FAST<span class="text-brand-yellow">BURGER</span></span>
+        <span>&copy; 2026. Todos los derechos reservados.</span>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <a href="https://wa.me/18293407096" target="_blank" class="text-brand-green hover:underline flex items-center gap-1 font-bold">
+          <i class="fab fa-whatsapp"></i> WhatsApp: +1 829-340-7096
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LOGIC -->
+  <script src="app.js"></script>
+</body>
+</html>
